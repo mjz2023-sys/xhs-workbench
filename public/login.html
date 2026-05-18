@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>小红书图文工作台登录</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="login-body">
+    <main class="login-shell">
+      <section class="login-hero">
+        <div class="app-mark">XHS</div>
+        <div>
+          <h1>小红书图文工作台</h1>
+          <p>批量生成小红书图文内容和配图</p>
+        </div>
+      </section>
+      <section class="login-panel">
+      <div class="section-head">
+        <h2>登录</h2>
+        <span class="format-pill">LAN</span>
+      </div>
+      <form id="loginForm">
+        <label>
+          账号
+          <input name="username" autocomplete="username" value="admin" />
+        </label>
+        <label>
+          密码
+          <input name="password" type="password" autocomplete="current-password" />
+        </label>
+        <button type="submit">登录</button>
+        <p id="error" class="error"></p>
+      </form>
+      </section>
+    </main>
+    <script>
+      document.querySelector("#loginForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.fromEntries(form))
+        });
+        if (response.ok) location.href = "/";
+        else document.querySelector("#error").textContent = "账号或密码不正确";
+      });
+    </script>
+  </body>
+</html>

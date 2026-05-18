@@ -1,0 +1,15 @@
+node_modules/
+
+.env
+.env.*
+!.env.example
+
+data/settings.json
+data/jobs/
+logs/
+tmp_extract/
+*.log
+
+.DS_Store
+coverage/
+dist/

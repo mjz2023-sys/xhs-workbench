@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>小红书图文工作台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="app-mark">XHS</div>
+        <h1>小红书图文工作台</h1>
+        <p id="modelLine">加载模型信息中</p>
+      </div>
+      <div class="top-actions">
+        <button id="settingsBtn" class="ghost small" type="button">配置</button>
+        <button id="logoutBtn" class="ghost small">退出</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <section class="panel create-panel">
+          <div class="section-head">
+            <h2>新建批次</h2>
+            <span class="format-pill">3:4</span>
+          </div>
+          <form id="jobForm" class="grid-form">
+            <label class="wide">
+              主题 / 关键词
+            <input name="seed" placeholder="例如：英国留学生淘宝集运避坑" required />
+            </label>
+            <label class="wide">
+              国家 / 地区
+              <input name="region" placeholder="例如：英国、加拿大、澳大利亚、香港" />
+            </label>
+            <label>
+              生成套数
+              <input name="count" type="number" min="1" max="30" value="3" />
+            </label>
+            <label>
+              每套图片数
+              <input name="imageCount" type="number" min="1" max="6" value="4" />
+            </label>
+            <label>
+              标题候选数
+              <input name="titleCount" type="number" min="2" max="8" value="4" />
+            </label>
+            <label class="wide">
+              生成风格
+              <select name="contentMode">
+                <option value="auto">自动推荐：按选题自动判断</option>
+                <option value="operational">运营图文：清单 / 流程 / 避坑</option>
+                <option value="experience_share">亲民分享：用户体验 / 痛点共情</option>
+              </select>
+            </label>
+            <label class="wide">
+              批次策略
+              <select name="batchStrategy">
+                <option value="mixed">混合批次：自动错开内容形态</option>
+                <option value="practical">稳妥实用：教程 / 清单 / 核对</option>
+                <option value="friendly">亲民种草：生活场景 / 轻分享</option>
+                <option value="trends">热点借势：地区热点 / 节点话题</option>
+              </select>
+            </label>
+            <label class="wide">
+              内容支柱
+              <select name="pillar">
+                <option value="">自动均衡</option>
+                <option>新手入门</option>
+                <option>避坑科普</option>
+                <option>国家/地区专题</option>
+                <option>场景清单</option>
+                <option>服务透明</option>
+              </select>
+            </label>
+            <label class="wide">
+              额外要求
+              <textarea name="notes" rows="4" placeholder="例如：这批偏向加拿大用户，不要太硬广"></textarea>
+            </label>
+            <label class="check wide">
+              <input name="useTrends" type="checkbox" />
+              <span>参考近期热点生成选题</span>
+            </label>
+            <label class="check wide">
+              <input name="reviewBeforeImages" type="checkbox" />
+              <span>出文案后先审核，再生成图片</span>
+            </label>
+            <label class="check wide">
+              <input name="generateImages" type="checkbox" checked />
+              <span>生成图片并打包</span>
+            </label>
+            <button type="submit" class="primary wide">开始生成</button>
+          </form>
+        </section>
+
+        <section class="panel jobs-panel">
+          <div class="section-head">
+            <h2>批次</h2>
+            <button id="refreshBtn" class="ghost small">刷新</button>
+          </div>
+          <div class="job-tools">
+            <input id="jobSearch" type="search" placeholder="搜索批次" />
+            <select id="jobStatusFilter">
+              <option value="">全部状态</option>
+              <option value="running">生成中</option>
+              <option value="done">完成</option>
+              <option value="failed">失败</option>
+              <option value="cancelled">已取消</option>
+            </select>
+          </div>
+          <div id="jobsList" class="jobs-list"></div>
+        </section>
+      </aside>
+
+      <section class="panel detail-panel">
+        <div class="section-head">
+          <h2>生产台</h2>
+          <a id="downloadJob" class="button ghost small hidden" href="#">下载整批 ZIP</a>
+        </div>
+        <div id="jobDetail" class="empty">选择一个任务查看详情</div>
+      </section>
+    </main>
+
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="图片预览">
+      <button id="lightboxClose" class="lightbox-close" type="button" aria-label="关闭">×</button>
+      <img id="lightboxImage" alt="" />
+      <p id="lightboxCaption"></p>
+    </div>
+
+    <div id="settingsModal" class="settings-modal hidden" role="dialog" aria-modal="true" aria-label="工作台配置">
+      <section class="settings-panel">
+        <div class="settings-head">
+          <div>
+            <h2>工作台配置</h2>
+            <p>品牌资料、合规词库和视觉风格模板会用于下一批生成。</p>
+          </div>
+          <button id="settingsClose" class="ghost small" type="button">关闭</button>
+        </div>
+        <div class="settings-body">
+          <section class="settings-card">
+            <h3>品牌资料</h3>
+            <div class="settings-grid">
+              <label>品牌名<input id="brandName" /></label>
+              <label>目标人群<input id="brandAudience" /></label>
+              <label class="wide">业务说明<textarea id="brandBusiness" rows="3"></textarea></label>
+              <label class="wide">市场地区<textarea id="brandMarkets" rows="3" placeholder="一行一个"></textarea></label>
+              <label class="wide">服务能力<textarea id="brandServices" rows="4" placeholder="一行一个"></textarea></label>
+              <label class="wide">内容约束<textarea id="brandConstraints" rows="4" placeholder="一行一个"></textarea></label>
+              <label class="wide">内容支柱<textarea id="brandPillars" rows="3" placeholder="一行一个"></textarea></label>
+              <label class="wide">品牌背书/优势<textarea id="brandProofPoints" rows="5" placeholder="一行一个"></textarea></label>
+              <label class="wide">服务事实库<textarea id="brandServiceFacts" rows="6" placeholder="一行一个"></textarea></label>
+              <label class="wide">流程知识库<textarea id="brandProcess" rows="6" placeholder="一行一个"></textarea></label>
+              <label class="wide">FAQ 知识库<textarea id="brandFaq" rows="6" placeholder="一行一个"></textarea></label>
+              <label class="wide">案例素材库<textarea id="brandCaseMaterials" rows="5" placeholder="一行一个"></textarea></label>
+              <label class="wide">内容切入角度<textarea id="brandContentAngles" rows="5" placeholder="一行一个"></textarea></label>
+              <label class="wide">禁止公开信息/表达<textarea id="brandDoNotPublish" rows="5" placeholder="一行一个"></textarea></label>
+            </div>
+          </section>
+          <section class="settings-card">
+            <h3>合规替换词库</h3>
+            <textarea id="complianceRules" rows="10" placeholder="每行一条：淘宝 => 某宝"></textarea>
+          </section>
+          <section class="settings-card">
+            <h3>视觉风格模板</h3>
+            <textarea id="styleTemplates" rows="14" spellcheck="false"></textarea>
+          </section>
+        </div>
+        <div class="settings-actions">
+          <button id="settingsReset" class="ghost" type="button">恢复默认</button>
+          <button id="settingsSave" type="button">保存配置</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
